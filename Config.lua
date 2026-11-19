@@ -528,7 +528,10 @@ local function CreateActionBarFramePage(container, actionBar)
 
     CreateAlphaGroup(scrollFrame, dbEntry, AB.UpdateAlpha, frame)
 
-    if actionBar == "MicroMenu" or actionBar == "BagsBar" then return end
+    if actionBar == "MicroMenu" or actionBar == "BagsBar" or actionBar == "MultiCastActionBarFrame" then
+        scrollFrame:DoLayout()
+        return
+    end
 
     local paddingGroup = CreateInlineGroup(scrollFrame, "Padding")
 
@@ -617,7 +620,8 @@ local function CreateActionBarTabs(container, actionBar)
     end
 
     local tabs
-    if actionBar == "MicroMenu" or actionBar == "BagsBar" or actionBar == "StanceBar" then
+    if actionBar == "MicroMenu" or actionBar == "BagsBar" or 
+        actionBar == "StanceBar" or actionBar == "MultiCastActionBarFrame" then
         tabs = {{text="Frame", value="Frame"}}
     else
         tabs = {{text="Frame", value="Frame"},
@@ -655,7 +659,8 @@ local function CreateActionBarSettings(container)
                     {text="Pet Action Bar", value="PetActionBar"},
                     {text="Stance Bar", value="StanceBar"},
                     {text="Micro Menu", value="MicroMenu"},
-                    {text="Bags Bar", value="BagsBar"},})
+                    {text="Bags Bar", value="BagsBar"},
+                    {text="Totem Bar", value="MultiCastActionBarFrame"},})
     tabGroup:SetCallback("OnGroupSelected", SelectGroup)
     tabGroup:SelectTab("MainActionBar")
 
@@ -2096,6 +2101,20 @@ local function CreateChatSettings(container)
     local scrollFrame = AceGUI:Create("ScrollFrame")
     scrollFrame:SetLayout("List")
     container:AddChild(scrollFrame)
+
+    local alphaGroup = CreateInlineGroup(scrollFrame, "Alpha") 
+
+    CreateSlider(alphaGroup, "Alpha", 0, 100, 1, dbEntry.Alpha*100,
+        function(self, event, value)
+            dbEntry.Alpha = value/100
+            Chat.StyleAllChatBoxes()
+        end, 0.5)
+
+    CreateSlider(alphaGroup, "Alpha Hover", 0, 100, 1, dbEntry.HoverAlpha*100,
+        function(self, event, value)
+            dbEntry.HoverAlpha = value/100
+            Chat.StyleAllChatBoxes()
+        end, 0.5)
 
     local textGroup = CreateInlineGroup(scrollFrame, "Text")
 

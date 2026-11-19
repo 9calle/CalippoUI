@@ -141,6 +141,9 @@ local defaults = {
             BagsBar = {
 
             },
+            MultiCastActionBarFrame = {
+
+            },
         },
         UnitFrames = {
             Enabled = true,
@@ -1051,6 +1054,9 @@ local defaults = {
         },
         Chat = {
             Enabled = true,
+
+            Alpha = 1,
+            HoverAlpha = 1,
 
             Font = defaultFont,
             Outline = "",

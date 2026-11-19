@@ -135,7 +135,7 @@ local function SetupAutoQuestGossip()
     f:RegisterEvent("QUEST_PROGRESS")
     f:RegisterEvent("QUEST_COMPLETE")
     f:SetScript("OnEvent", function(self, event)
-        if not dbEntry.AutoQuestGossip and not C_ChallengeMode.IsChallengeModeActive() then return end
+        if not dbEntry.AutoQuestGossip or IsShiftKeyDown() then return end
 
         if event == "GOSSIP_SHOW" then
             HandleGossip()

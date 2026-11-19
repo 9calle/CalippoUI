@@ -9,6 +9,8 @@ local Util = CUI.Util
 function MM.UpdateAlpha(frame, inCombat)
     local dbEntry = CUI.DB.profile.Minimap
 
+    if true then return end
+
     if InCombatLockdown() or inCombat then
         Util.FadeFrame(frame, "IN", dbEntry.CombatAlpha)
     else
@@ -39,12 +41,13 @@ local function SetupMinimap()
     MinimapCluster.ZoneTextButton.AddTexture:Hide()
     MinimapCluster.ZoneTextButton.StateTexture:Hide()
 
-    --MinimapCluster.BorderTop:Hide()
     for i, child in ipairs({MinimapCluster.MinimapContainer:GetChildren()}) do
         if (i == 3) then
             child:Hide()
         end
     end
+
+    MinimapCluster.MinimapContainer.PlayerCoords:Hide()
 
     MinimapCluster.Tracking.Button:ClearAllPoints()
     MinimapCluster.Tracking.Button:SetPoint("BOTTOM", Minimap, "BOTTOM", -10, 3)
@@ -58,9 +61,6 @@ local function SetupMinimap()
     MinimapZoneText:SetJustifyH("CENTER")
 
     MinimapCluster.MinimapContainer:SetAllPoints(MinimapCluster)
-
-    --MinimapCluster.InstanceDifficulty:ClearAllPoints()
-    --MinimapCluster.InstanceDifficulty:SetPoint("TOPRIGHT", Minimap, "TOPRIGHT", 1, 1)
 
     MinimapCluster.IndicatorFrame:ClearAllPoints()
     MinimapCluster.IndicatorFrame:SetPoint("TOPLEFT", Minimap, "TOPLEFT", 2, -2)

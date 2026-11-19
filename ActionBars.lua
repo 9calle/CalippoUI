@@ -16,16 +16,15 @@ end
 local microMenuButtons = {
     CharacterMicroButton,
     ProfessionMicroButton,
-    PlayerSpellsMicroButton,
-    AchievementMicroButton,
     QuestLogMicroButton,
-    HousingMicroButton,
     GuildMicroButton,
     LFDMicroButton,
-    CollectionsMicroButton,
-    EJMicroButton,
     StoreMicroButton,
     MainMenuMicroButton,
+    SpellbookMicroButton,
+    CollectionsMicroButton,
+    TalentMicroButton,
+    LegacyMicroButton,
 }
 
 local bagsBarButtons = {
@@ -36,6 +35,7 @@ local bagsBarButtons = {
     CharacterBag3Slot,
     CharacterReagentBag0Slot,
     MainMenuBarBackpackButton,
+    KeyRingButton,
 }
 
 AB.ActionBars = {
@@ -208,7 +208,32 @@ local function StyleButtons()
     end
 end
 
-local function AddHooks()
+local function AddHooks(bar)
+    bar:HookScript("OnEnter", function() Util.FadeFrame(bar, "IN", 1, 0.3) end)
+    bar:HookScript("OnLeave", function() AB.UpdateAlpha(bar) end)
+
+    bar:RegisterEvent("PLAYER_REGEN_ENABLED")
+    bar:RegisterEvent("PLAYER_REGEN_DISABLED")
+    bar:RegisterEvent("PLAYER_ENTERING_WORLD")
+    bar:RegisterEvent("TRAIT_CONFIG_UPDATED")
+    bar:RegisterEvent("ACTIVE_PLAYER_SPECIALIZATION_CHANGED")
+    bar:RegisterEvent("PLAYER_PVP_TALENT_UPDATE")
+    bar:HookScript("OnEvent", function(self, event)
+        if event == "PLAYER_REGEN_ENABLED" then
+            AB.UpdateAlpha(self)
+        elseif event == "PLAYER_REGEN_DISABLED" then
+            AB.UpdateAlpha(self, true)
+        elseif event == "PLAYER_ENTERING_WORLD" or event == "TRAIT_CONFIG_UPDATED" or event == "ACTIVE_PLAYER_SPECIALIZATION_CHANGED" or event == "PLAYER_PVP_TALENT_UPDATE" then
+            C_Timer.After(0.1, function()
+                AB.UpdateBarAnchor(self)
+            end)
+        end
+    end)
+
+    AB.UpdateAlpha(bar)
+end
+
+local function SetupBars()
     for bar, button in pairs(AB.ActionBars) do
         for i=1, 12 do
             local frame = _G[button..i]
@@ -218,28 +243,7 @@ local function AddHooks()
             frame:HookScript("OnLeave", function() AB.UpdateAlpha(bar) end)
         end
 
-        bar:HookScript("OnEnter", function() Util.FadeFrame(bar, "IN", 1, 0.3) end)
-        bar:HookScript("OnLeave", function() AB.UpdateAlpha(bar) end)
-
-        bar:RegisterEvent("PLAYER_REGEN_ENABLED")
-        bar:RegisterEvent("PLAYER_REGEN_DISABLED")
-        bar:RegisterEvent("PLAYER_ENTERING_WORLD")
-        bar:RegisterEvent("TRAIT_CONFIG_UPDATED")
-        bar:RegisterEvent("ACTIVE_PLAYER_SPECIALIZATION_CHANGED")
-        bar:RegisterEvent("PLAYER_PVP_TALENT_UPDATE")
-        bar:HookScript("OnEvent", function(self, event)
-            if event == "PLAYER_REGEN_ENABLED" then
-                AB.UpdateAlpha(self)
-            elseif event == "PLAYER_REGEN_DISABLED" then
-                AB.UpdateAlpha(self, true)
-            elseif event == "PLAYER_ENTERING_WORLD" or event == "TRAIT_CONFIG_UPDATED" or event == "ACTIVE_PLAYER_SPECIALIZATION_CHANGED" or event == "PLAYER_PVP_TALENT_UPDATE" then
-                C_Timer.After(0.1, function()
-                    AB.UpdateBarAnchor(self)
-                end)
-            end
-        end)
-
-        AB.UpdateAlpha(bar)
+        AddHooks(bar)
     end
 
     EditModeManagerFrame:HookScript("OnHide", function(self)
@@ -263,23 +267,22 @@ local function AddHooks()
     AB.UpdateAlpha(BagsBar)
 end
 
-local function StyleXPBar()
-    MainStatusTrackingBarContainer.BarFrameTexture:Hide()
-    Util.AddBorder(MainStatusTrackingBarContainer)
-    for _, frame in pairs({MainStatusTrackingBarContainer:GetChildren()}) do
-        if frame.StatusBar then
-            frame.StatusBar:SetAllPoints(MainStatusTrackingBarContainer)
+local totemFrameButtons = {
+    MultiCastSummonSpellButton,
+    MultiCastActionButton1,
+    MultiCastActionButton2,
+    MultiCastActionButton3,
+    MultiCastActionButton4,
+    MultiCastRecallSpellButton,
+}
 
-            frame.StatusBar.Background:SetTexture("Interface/AddOns/CalippoUI/Media/Statusbar.tga")
-            frame.StatusBar.Background:SetVertexColor(0, 0, 0, 1)
-        end
-
-        if frame.OverlayFrame then
-            frame.OverlayFrame:SetAllPoints(MainStatusTrackingBarContainer)
-            frame.OverlayFrame.Text:SetFont("Interface/AddOns/CalippoUI/Fonts/FiraSans-Medium.ttf", 10, "")
-            frame.OverlayFrame.Text:SetPoint("CENTER", MainStatusTrackingBarContainer, "CENTER", 0, -1)
-        end
+local function SetupTotemBar()
+    for _, button in ipairs(totemFrameButtons) do
+        button:HookScript("OnEnter", function() Util.FadeFrame(MultiCastActionBarFrame, "IN", 1, 0.3) end)
+        button:HookScript("OnLeave", function() AB.UpdateAlpha(MultiCastActionBarFrame) end)
     end
+
+    AddHooks(MultiCastActionBarFrame)
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -290,8 +293,8 @@ function AB.Load()
     MainActionBar.BorderArt:Hide()
     MainMenuBarVehicleLeaveButton:SetParent(UIParent)
 
-    AddHooks()
+    SetupBars()
     StyleButtons()
 
-    StyleXPBar()
+    SetupTotemBar()
 end

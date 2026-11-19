@@ -2,11 +2,22 @@ local addonName, CUI = ...
 
 CUI.Chat = {}
 local Chat = CUI.Chat
+local Util = CUI.Util
 
 ---------------------------------------------------------------------------------------------------
 
+local function AddAlphaHook(frame)
+    local dbEntry = CUI.DB.profile.Chat
+
+    frame:HookScript("OnEnter", function() Util.FadeFrame(frame, "IN", dbEntry.HoverAlpha, 0.3) end)
+    frame:HookScript("OnLeave", function() Util.FadeFrame(frame, "OUT", dbEntry.Alpha, 0.3) end)
+end
+
 local function StyleChatBox(i)
     local dbEntry = CUI.DB.profile.Chat
+
+    _G["ChatFrame"..i]:SetAlpha(dbEntry.Alpha)
+    AddAlphaHook(_G["ChatFrame"..i])
 
     _G["ChatFrame"..i.."EditBoxLeft"]:SetAlpha(0)
     _G["ChatFrame"..i.."EditBoxRight"]:SetAlpha(0)
