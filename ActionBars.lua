@@ -214,14 +214,10 @@ local function AddHooks(bar)
 
     bar:RegisterEvent("PLAYER_REGEN_ENABLED")
     bar:RegisterEvent("PLAYER_REGEN_DISABLED")
-
-    if bar:GetName() ~= "MultiCastActionBarFrame" then
-        bar:RegisterEvent("PLAYER_ENTERING_WORLD")
-        bar:RegisterEvent("TRAIT_CONFIG_UPDATED")
-        bar:RegisterEvent("ACTIVE_PLAYER_SPECIALIZATION_CHANGED")
-        bar:RegisterEvent("PLAYER_PVP_TALENT_UPDATE")
-    end
-
+    bar:RegisterEvent("PLAYER_ENTERING_WORLD")
+    bar:RegisterEvent("TRAIT_CONFIG_UPDATED")
+    bar:RegisterEvent("ACTIVE_PLAYER_SPECIALIZATION_CHANGED")
+    bar:RegisterEvent("PLAYER_PVP_TALENT_UPDATE")
     bar:HookScript("OnEvent", function(self, event)
         if event == "PLAYER_REGEN_ENABLED" then
             AB.UpdateAlpha(self)
@@ -230,7 +226,9 @@ local function AddHooks(bar)
         elseif event == "PLAYER_ENTERING_WORLD" or event == "TRAIT_CONFIG_UPDATED" or
                event == "ACTIVE_PLAYER_SPECIALIZATION_CHANGED" or event == "PLAYER_PVP_TALENT_UPDATE" then
             C_Timer.After(0.1, function()
-                AB.UpdateBarAnchor(self)
+                if self:GetName() ~= "MultiCastActionBarFrame" then
+                    AB.UpdateBarAnchor(self)
+                end
             end)
         end
     end)
