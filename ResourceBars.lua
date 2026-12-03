@@ -352,38 +352,14 @@ end
 
 -- TODO : Flytta till DB och lägg till färger i config.
 local powerTypes = {
-    PALADIN = {
-        Value = 9,
-        Name = "HOLY_POWER",
-        Color = {r = 1, g = 1, b = 0},
-        Type = "MultiBar",
-        Func = UpdateGeneric,
-    },
-
-    Brewmaster = {
-        Value = nil,
-        Name = "STAGGER",
-        Color = {r = 0, g = 1, b = 0.6},
-        Type = "SingleBar",
-        Func = UpdateStagger,
-    },
-
-    Enhancement = {
-        Value = nil,
-        Name = "MAELSTROM_WEAPON",
-        Color = {r = 0, g = 0.5, b = 1},
-        AltColor = {r = 1, g = 0.5, b = 0},
-        Type = "MultiBar",
-        Func = UpdateMalestromWeapon,
-    },
-
-    Windwalker = {
-        Value = 12,
-        Name = "CHI",
-        Color = {r = 0, g = 1, b = 0.6},
-        Type = "MultiBar",
-        Func = UpdateGeneric,
-    },
+    -- Enhancement = {
+    --     Value = nil,
+    --     Name = "MAELSTROM_WEAPON",
+    --     Color = {r = 0, g = 0.5, b = 1},
+    --     AltColor = {r = 1, g = 0.5, b = 0},
+    --     Type = "MultiBar",
+    --     Func = UpdateMalestromWeapon,
+    -- },
 
     ROGUE = {
         Value = 4,
@@ -400,41 +376,6 @@ local powerTypes = {
         Color = {r = 0.8, g = 0, b = 0},
         Type = "MultiBar",
         Func = UpdateGeneric,
-    },
-
-    Arcane = {
-        Value = 16,
-        Name = "ARCANE_CHARGES",
-        Color = {r = 0.25, g = 0.78, b = 0.92},
-        Type = "MultiBar",
-        Func = UpdateGeneric,
-    },
-
-    EVOKER = {
-        Value = 19,
-        Name = "ESSENCE",
-        Color = {r = 0.2, g = 0.58, b = 0.5},
-        AltColor ={ r = 0.12, g = 0.348, b = 0.3 },
-        Type = "MultiBar",
-        Func = UpdateEssence,
-    },
-
-    DEATHKNIGHT = {
-        Value = 5,
-        Name = "RUNES",
-        Color = {r = 0.77, g = 0.12, b = 0.23},
-        AltColor = {r = 0.385, g = 0.06, b = 0.115},
-        Type = "MultiBar",
-        Func = UpdateRunes,
-    },
-
-    WARLOCK = {
-        Value = 7,
-        Name = "SOUL_SHARDS",
-        Color = {r = 0.53, g = 0.53, b = 0.93},
-        AltColor = {r = 0.265, g = 0.265, b = 0.465},
-        Type = "MultiBar",
-        Func = UpdateSoulShards,
     },
 }
 
@@ -755,5 +696,5 @@ end
 function RB.Load()
     SetupPowerBar()
     SetupPersonalResourceBar()
-    SetupSecondaryPowerBar()
+    --SetupSecondaryPowerBar()
 end

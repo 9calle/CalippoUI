@@ -683,7 +683,7 @@ local defaults = {
                 SortByRole = true,
 
                 PowerBar = {
-                    ShowManaForHealer = false,
+                    Enabled = false,
 
                     Height = 5,
                 },

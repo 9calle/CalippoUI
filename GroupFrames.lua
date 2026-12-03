@@ -61,7 +61,7 @@ local function UpdateAuraFilters(frame)
     frame.DefensivesContainer:SetAuraGroupFilterString("AuraGroup", "HELPFUL")
 
     if UnitAffectingCombat("player") then
-        frame.BuffsContainer:SetAuraGroupFilterString("AuraGroup", "PLAYER|HELPFUL|RAID_IN_COMBAT")
+        frame.BuffsContainer:SetAuraGroupFilterString("AuraGroup", "PLAYER|HELPFUL|RAID") -- RAID_IN_COMBAT
     else
         frame.BuffsContainer:SetAuraGroupFilterString("AuraGroup", "PLAYER|HELPFUL|RAID")
     end
@@ -219,41 +219,23 @@ local function SetupAuras(frame)
                     [31224] = true, -- Cloak of Shadows
                     [81549] = true, -- Cloak of Shadows
 
+                    -- Priest
                     [19236] = true, -- Desperate Prayer
                     [33206] = true, -- Pain Suppression
                     [47585] = true, -- Dispersion
                     [47788] = true, -- Guardian Spirit
 
-                    [48707] = true, -- Anti-Magic Shell
-                    [48792] = true, -- Icebound Fortitude
-                    [55233] = true, -- Vampiric Blood
-                    [444741] = true, -- Anti-Magic Shell proc
-
-                    [108271] = true, -- Astral Shift
-
+                    -- Mage
                     [45438] = true, -- Ice Block
-                    [342246] = true, -- Alter Time
-                    [414658] = true, -- Ice Cold
 
+                    -- Warlock
 		            [104773] = true, -- Unending Resolve
 
-                    [115203] = true, -- Fortifying Brew
-                    [116849] = true, -- Life Cocoon
-                    [120954] = true, -- Fortifying Brew
-                    [125174] = true, -- Touch of Karma
-                    [243435] = true, -- Fortifying Brew
-
+                    -- Druid
                     [22812] = true, -- Barkskin
                     [50322] = true, -- Survival Instincts
                     [61336] = true, -- Survival Instincts
                     [102342] = true, -- Ironbark
-
-                    [207771] = true, -- Fiery Brand
-                    [212800] = true, -- Blur
-
-                    [357170] = true, -- Time Dilation
-                    [363916] = true, -- Obsidian Scales
-                    [374227] = true, -- Zephyr
                 }
             }
             container:AddAuraGroup("AuraGroup", "HELPFUL", options)
@@ -592,46 +574,48 @@ local function UpdateRaidMarker(frame)
     end
 end
 
-local function UpdatePowerVisibility(frame)
-    local dbEntry = CUI.DB.profile.GroupFrames[frame.name].PowerBar
+local function UpdatePowerColor(frame)
+    local r, g, b = Util.GetUnitPowerColor(frame.unit)
+    frame.PowerBar:SetStatusBarColor(r, g, b)
 
-    if dbEntry.ShowManaForHealer then
-        local role = UnitGroupRolesAssigned(frame.unit)
-        if role == "HEALER" then
-            frame.PowerBar:Show()
-            frame.HealthBar:SetPoint("BOTTOMRIGHT", frame.PowerBar, "TOPRIGHT")
-
-            frame:RegisterUnitEvent("UNIT_POWER_FREQUENT", frame.unit)
-            frame:RegisterUnitEvent("UNIT_MAXPOWER", frame.unit)
-        else
-            frame.HealthBar:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT")
-            frame.PowerBar:Hide()
-
-            frame:UnregisterEvent("UNIT_POWER_FREQUENT")
-            frame:UnregisterEvent("UNIT_MAXPOWER")
-        end
-    else
-        frame.HealthBar:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT")
-        frame.PowerBar:Hide()
-
-        frame:UnregisterEvent("UNIT_POWER_FREQUENT")
-        frame:UnregisterEvent("UNIT_MAXPOWER")
-    end
+    local v = 0.2
+    frame.PowerBar.Background:SetVertexColor(r*v, g*v, b*v)
 end
 
 local function UpdatePower(frame)
-    frame.PowerBar:SetValue(UnitPower(frame.unit, 0))
+    frame.PowerBar:SetValue(UnitPower(frame.unit))
 end
 
 local function UpdateMaxPower(frame)
     local unit = frame.unit
 
-    frame.PowerBar:SetMinMaxValues(0, UnitPowerMax(unit, 0))
-    frame.PowerBar:SetValue(UnitPower(unit, 0))
+    frame.PowerBar:SetMinMaxValues(0, UnitPowerMax(unit))
+    frame.PowerBar:SetValue(UnitPower(unit))
+end
+
+local function UpdatePowerVisibility(frame)
+    local dbEntry = CUI.DB.profile.GroupFrames[frame.name].PowerBar
+
+    if dbEntry.Enabled then
+        frame.PowerBar:Show()
+        frame.HealthBar:SetPoint("BOTTOMRIGHT", frame.PowerBar, "TOPRIGHT")
+
+        frame:RegisterUnitEvent("UNIT_DISPLAYPOWER", frame.unit)
+        frame:RegisterUnitEvent("UNIT_POWER_FREQUENT", frame.unit)
+        frame:RegisterUnitEvent("UNIT_MAXPOWER", frame.unit)
+    else
+        frame.HealthBar:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT")
+        frame.PowerBar:Hide()
+
+        frame:UnregisterEvent("UNIT_DISPLAYPOWER")
+        frame:UnregisterEvent("UNIT_POWER_FREQUENT")
+        frame:UnregisterEvent("UNIT_MAXPOWER")
+    end
 end
 
 local function UpdateAll(frame)
     UpdatePowerVisibility(frame)
+    UpdatePowerColor(frame)
     UpdateMaxPower(frame)
 
     UpdateRaidMarker(frame)
@@ -921,8 +905,6 @@ local function SetupGroupFrame(unit, groupType, frameName, parent, num)
     powerBar:SetPoint("BOTTOMRIGHT")
     powerBar:SetHeight(10)
     powerBar:SetStatusBarTexture(dbEntryGF.HealthBar.Texture)
-    local pC = PowerBarColor["MAELSTROM"]
-    powerBar:SetStatusBarColor(pC.r, pC.g, pC.b, pC.a)
     Util.AddBorder(powerBar)
     powerBar:Hide()
 
@@ -1068,6 +1050,9 @@ local function SetupGroupFrame(unit, groupType, frameName, parent, num)
         elseif event == "UNIT_POWER_FREQUENT" then
             UpdatePower(self)
         elseif event == "UNIT_MAXPOWER" then
+            UpdateMaxPower(self)
+        elseif event == "UNIT_DISPLAYPOWER" then
+            UpdatePowerColor(self)
             UpdateMaxPower(self)
         elseif event == "UNIT_IN_RANGE_UPDATE" then
             UpdateInRange(self)

@@ -1493,9 +1493,9 @@ local function CreateGroupFrameFramePage(container, groupFrame)
             GF.SortGroupFrames(frame)
         end, 1)
 
-    CreateCheckBox(generalGroup, "Show mana for healers", dbEntry.PowerBar.ShowManaForHealer,
+    CreateCheckBox(generalGroup, "Show Power Bar", dbEntry.PowerBar.Enabled,
         function(self, event, value)
-            dbEntry.PowerBar.ShowManaForHealer = value
+            dbEntry.PowerBar.Enabled = value
             GF.UpdateFrame(frame)
         end, 0.5)
 
