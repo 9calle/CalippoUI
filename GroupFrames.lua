@@ -1027,10 +1027,12 @@ local function SetupGroupFrame(unit, groupType, frameName, parent, num)
     frame:RegisterEvent("GROUP_ROSTER_UPDATE")
     frame:SetScript("OnEvent", function(self, event, ...)
         if event == "GROUP_ROSTER_UPDATE" then
-            if UnitExists(self.unit) then
-                UpdateAll(self)
-                UpdateAuraFilters(self)
-            end
+            C_Timer.After(0.1, function()
+                if UnitExists(self.unit) then
+                    UpdateAll(self)
+                    UpdateAuraFilters(self)
+                end
+            end)
         end
 
         if not self:IsShown() then return end

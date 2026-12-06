@@ -2260,6 +2260,52 @@ local function CreateCursorRingPage(container)
     scrollFrame:DoLayout()
 end
 
+local function CreateTotemFramesPage(container)
+    local dbEntry = CUI.DB.profile.Miscellaneous.TotemFrames
+
+    local scrollFrame = AceGUI:Create("ScrollFrame")
+    scrollFrame:SetLayout("List")
+    container:AddChild(scrollFrame)
+
+    local group = CreateInlineGroup(scrollFrame, "")
+
+    CreateSlider(group, "Size", 1, 50, 1, dbEntry.Size,
+        function(self, event, value)
+            dbEntry.Size = value
+            Misc.UpdateTotemFrames()
+        end, 0.5)
+
+    CreateSlider(group, "Padding", 1, 20, 1, dbEntry.Padding,
+        function(self, event, value)
+            dbEntry.Padding = value
+            Misc.UpdateTotemFrames()
+        end, 0.5)
+
+    CreateAlphaGroup(scrollFrame, dbEntry, Misc.UpdateTotemFramesAlpha, nil)
+
+    local anchorGroup = CreateAnchorGroup(scrollFrame, dbEntry, Misc.UpdateTotemFrames, nil)
+
+    CreateDropDown(anchorGroup, "Horizontal Growth Direction", dbEntry.DirH, directionsHorizontal,
+        function(self, event, value)
+            dbEntry.DirH = value
+            Misc.UpdateTotemFrames()
+        end, 0.5)
+
+    CreateDropDown(anchorGroup, "Vertical Growth Direction", dbEntry.DirV, directionsVertical,
+        function(self, event, value)
+            dbEntry.DirV = value
+            Misc.UpdateTotemFrames()
+        end, 0.5)
+
+    CreateSlider(anchorGroup, "Row length", 1, 20, 1, dbEntry.RowLength,
+        function(self, event, value)
+            dbEntry.RowLength = value
+            Misc.UpdateTotemFrames()
+        end, 1)
+
+    scrollFrame:DoLayout()
+end
+
 local function CreateGeneralPage(container)
     local dbEntry = CUI.DB.profile.Miscellaneous.General
 
@@ -2298,6 +2344,8 @@ local function CreateMiscellaneousSettings(container)
             CreateGeneralPage(container)
         elseif value == "PrivateAuras" then
             CreatePrivateAuraPage(container)
+        elseif value == "TotemFrames" then
+            CreateTotemFramesPage(container)
         end
     end
 
@@ -2305,7 +2353,8 @@ local function CreateMiscellaneousSettings(container)
     tabGroup:SetLayout("Fill")
     tabGroup:SetTabs({{text="General", value="General"},
                     {text="Cursor Ring", value="CursorRing"},
-                    {text="Private Auras", value="PrivateAuras"},})
+                    {text="Private Auras", value="PrivateAuras"},
+                    {text="Totem Frames", value="TotemFrames"},})
     tabGroup:SetCallback("OnGroupSelected", SelectGroup)
     tabGroup:SelectTab("General")
 

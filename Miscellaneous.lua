@@ -2,6 +2,7 @@ local addonName, CUI = ...
 
 CUI.Misc = {}
 local Misc = CUI.Misc
+local Util = CUI.Util
 
 local GetCursorPosition = GetCursorPosition
 
@@ -268,10 +269,112 @@ end
 
 ---------------------------------------------------------------------------------------------------------------------------------
 
+local totemFrames = {}
+
+function Misc.UpdateTotemFramesAlpha(inCombat)
+    local dbEntry = CUI.DB.profile.Miscellaneous.TotemFrames
+
+    for _, frame in ipairs(totemFrames) do
+        if InCombatLockdown() or inCombat then
+            Util.FadeFrame(frame, "IN", dbEntry.CombatAlpha)
+        else
+            Util.FadeFrame(frame, "OUT", dbEntry.Alpha)
+        end
+    end
+end
+
+
+function Misc.UpdateTotemFrames()
+    local dbEntry = CUI.DB.profile.Miscellaneous.TotemFrames
+
+    for i, frame in ipairs(totemFrames) do
+        frame:SetSize(dbEntry.Size, dbEntry.Size)
+        Util.PositionFromIndex(i-1, frame, dbEntry.AnchorFrame, dbEntry.AnchorPoint, dbEntry.AnchorRelativePoint, dbEntry.DirH, dbEntry.DirV,
+                               dbEntry.Size, dbEntry.Size, dbEntry.Padding, dbEntry.PosX, dbEntry.PosY, dbEntry.RowLength)
+    end
+end
+
+local function UpdateTotemFrames()
+    local i = 1
+    for _, frame in ipairs(totemFrames) do
+        local totemName, icon, duration
+        local foundTotem = false
+        for j=i, MAX_TOTEMS do
+            duration = GetTotemDuration(j)
+
+            if duration then
+                i=j+1
+                foundTotem = true
+                _, _, _, _, icon = GetTotemInfo(j)
+                break
+            end
+        end
+
+        if foundTotem then
+            frame:Show()
+            frame.Icon:SetTexture(icon)
+            frame.Cooldown:SetCooldownFromDurationObject(duration)
+        else
+            frame:Hide()
+        end
+    end
+end
+
+local function SetupTotemFrames()
+    local eventFrame = CreateFrame("Frame")
+    eventFrame:RegisterEvent("PLAYER_TOTEM_UPDATE")
+    eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+    eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
+
+    eventFrame:SetScript("OnEvent", function(self, event, ...)
+        if event == "PLAYER_TOTEM_UPDATE" then
+            UpdateTotemFrames()
+        elseif event == "PLAYER_REGEN_ENABLED" then
+            Misc.UpdateTotemFramesAlpha(false)
+        elseif event == "PLAYER_REGEN_DISABLED" then
+            Misc.UpdateTotemFramesAlpha(true)
+        end
+    end)
+
+    local dbEntry = CUI.DB.profile.Miscellaneous.TotemFrames
+
+    for i=1, MAX_TOTEMS do
+        local frame = CreateFrame("Frame")
+        frame:SetSize(dbEntry.Size, dbEntry.Size)
+        frame:Hide()
+
+        totemFrames[i] = frame
+
+        Util.PositionFromIndex(i-1, frame, dbEntry.AnchorFrame, dbEntry.AnchorPoint, dbEntry.AnchorRelativePoint, dbEntry.DirH, dbEntry.DirV,
+                               dbEntry.Size, dbEntry.Size, dbEntry.Padding, dbEntry.PosX, dbEntry.PosY, dbEntry.RowLength)
+        Util.AddBorder(frame)
+
+        frame.Icon = frame:CreateTexture(nil, "ARTWORK")
+        frame.Icon:SetAllPoints()
+        if CUI.DB.global.ZoomIcons then
+            frame.Icon:SetTexCoord(.08, .92, .08, .92)
+        else
+            frame.Icon:SetTexCoord(.01, .99, .01, .99)
+        end
+
+        frame.Cooldown = CreateFrame("Cooldown", nil, frame, "CooldownFrameTemplate")
+        frame.Cooldown:SetAllPoints()
+        frame.Cooldown:SetDrawEdge(true)
+        frame.Cooldown:SetReverse(true)
+        frame.Cooldown:SetHideCountdownNumbers(true)
+    end
+
+    UpdateTotemFrames()
+    Misc.UpdateTotemFramesAlpha()
+end
+
+---------------------------------------------------------------------------------------------------------------------------------
+
 function Misc.Load()
     SetupCursorRing()
     SetupFastLoot()
     SetupAutoQuestGossip()
     SetupAutoRepairSell()
     SetupTradeAutoWhisper()
+    SetupTotemFrames()
 end

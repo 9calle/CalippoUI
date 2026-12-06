@@ -1271,6 +1271,25 @@ local defaults = {
             TradeAutoWhisper = {
                 Enabled = false,
             },
+
+            TotemFrames = {
+                Enabled = true,
+
+                Alpha = 1,
+                CombatAlpha = 1,
+
+                RowLength = 4,
+                Size = 20,
+                DirH = "RIGHT",
+                DirV = "UP",
+                Padding = 2,
+
+                AnchorFrame = "CUI_PlayerFrame",
+                AnchorPoint = "BOTTOMLEFT",
+                AnchorRelativePoint = "TOPLEFT",
+                PosX = 0,
+                PosY = 2,
+            }
         },
     }
 }
