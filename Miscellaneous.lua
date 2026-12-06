@@ -322,12 +322,13 @@ end
 
 local function SetupTotemFrames()
     local eventFrame = CreateFrame("Frame")
+    eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
     eventFrame:RegisterEvent("PLAYER_TOTEM_UPDATE")
     eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
     eventFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
 
     eventFrame:SetScript("OnEvent", function(self, event, ...)
-        if event == "PLAYER_TOTEM_UPDATE" then
+        if event == "PLAYER_TOTEM_UPDATE" or event == "PLAYER_ENTERING_WORLD" then
             UpdateTotemFrames()
         elseif event == "PLAYER_REGEN_ENABLED" then
             Misc.UpdateTotemFramesAlpha(false)
